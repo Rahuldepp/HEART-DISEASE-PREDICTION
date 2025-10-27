@@ -1,45 +1,139 @@
 <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heart Disease Prediction Result</title>
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #f8f9fa;
+        text-align: center;
+        padding: 50px;
+      }
+      .container {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1s ease forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      h2 {
+        margin-bottom: 25px;
+        color: #333;
+      }
+      .result {
+        font-size: 1.4rem;
+        margin-top: 15px;
+        font-weight: 600;
+      }
+      .safe {
+        color: #28a745;
+      }
+      .danger {
+        color: #dc3545;
+      }
+      .graph {
+        width: 100%;
+        max-width: 400px;
+        height: 200px;
+        margin: 30px auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+      }
+      .bar {
+        width: 30px;
+        background-color: #7be959;
+        animation: grow 1s ease forwards;
+      }
+      .bar.disease {
+        background-color: #ff4c4c;
+        animation: pulse 1s ease infinite;
+      }
+      @keyframes grow {
+        from {
+          height: 0;
+        }
+        to {
+          height: var(--height);
+        }
+      }
+      @keyframes pulse {
+        0%, 100% {
+          height: var(--height);
+        }
+        50% {
+          height: calc(var(--height) + 25px);
+        }
+      }
+      .btn {
+        background: #007bff;
+        color: white;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: 0.3s;
+      }
+      .btn:hover {
+        background: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>❤️ Heart Disease Prediction Result</h2>
 
-<html lang="en" dir="ltr">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Heart Disease Predictor</title>
-		<link rel="shortcut icon" href="{{ url_for('static', filename='diabetes-favicon.ico') }}">
-		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
-		<script src="https://kit.fontawesome.com/5f3f547070.js" crossorigin="anonymous"></script>
-		<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-	</head>
+      {% if prediction == 1 %}
+        <div class="result danger">🩺 Heart Disease Detected</div>
+      {% elif prediction == 0 %}
+        <div class="result safe">💖 No Heart Disease Detected</div>
+      {% else %}
+        <div class="result">Invalid Prediction</div>
+      {% endif %}
 
-    <body>
+      <div class="graph" id="graph"></div>
 
-        <!-- Website Title -->
-		<div class="container">
-            <h2 class='container-heading'><span class="heading_font">Heart Disease Predictor</span></h2>
-            <div class='description'>
-    			<p>A Machine Learning Web App, Built with Flask, Deployed using Heroku.</p>
-    		</div>
-    	</div>
+      <button class="btn" onclick="window.location.href='/'">🔙 Go Back</button>
+    </div>
 
-		<!-- Result -->
-		<div class="results">
-			{% if prediction==1 %}
-				<h1>Prediction: <span class='danger'>Oops! You have Chances of Heart Disease.</span></h1>
-				
-			{% elif prediction==0 %}
-				<h1>Prediction: <span class='safe'>Great! You DON'T chances have Heart Disease.</span></h1>
-				
-			{% endif %}
-		</div>
-
-		<!-- Footer -->
-       <div class='footer'>
-           <div class="contact">
-               <a target="_blank" href="https://github.com/asthasharma98/Heart-Disease-Prediction-Deployment"><i class="fab fa-github fa-lg contact-icon"></i></a>
-               <a target="_blank" href="https://www.linkedin.com/in/astha-sharma-47266b11b/"><i class="fab fa-linkedin fa-lg contact-icon"></i></a>
-           </div>
-           <p class='footer-description'>Made by Astha Sharma.</p>
-       </div>
-
-	</body>
+    <script>
+      const graph = document.getElementById("graph");
+      const prediction = {{ prediction }};
+		console.log(prediction)
+      // Create animated bars
+      graph.innerHTML = "";
+      if (prediction === 1) {
+        // Heart disease detected (red pulsing bars)
+        for (let i = 0; i < 5; i++) {
+          const bar = document.createElement("div");
+          bar.className = "bar disease";
+          bar.style.setProperty("--height", `${Math.random() * 100 + 60}px`);
+          graph.appendChild(bar);
+        }
+      } else if (prediction === 0) {
+        // No disease (green growing bars)
+        for (let i = 0; i < 5; i++) {
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          bar.style.setProperty("--height", `${Math.random() * 100 + 60}px`);
+          graph.appendChild(bar);
+        }
+      }
+    </script>
+  </body>
 </html>

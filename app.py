@@ -1,44 +1,55 @@
-# Importing essential libraries
+ 
 from flask import Flask, render_template, request
 import pickle
 import numpy as np
 
-# Load the Random Forest CLassifier model
-filename = 'heart-disease-prediction-knn-model.pkl'
+# Load trained Random Forest Classifier model
+filename = 'heart-disease-prediction-model.pkl'
 model = pickle.load(open(filename, 'rb'))
 
 app = Flask(__name__)
 
 @app.route('/')
 def home():
-	return render_template('main.html')
+    return render_template('main.html')
 
-
-@app.route('/predict', methods=['GET','POST'])
+@app.route('/predict', methods=['POST'])
 def predict():
-    if request.method == 'POST':
+    try:
+         
+        def safe_int(value):
+            return int(value) if value not in [None, '', '----select option----'] else 0
 
-        age = int(request.form['age'])
-        sex = request.form.get('sex')
-        cp = request.form.get('cp')
-        trestbps = int(request.form['trestbps'])
-        chol = int(request.form['chol'])
-        fbs = request.form.get('fbs')
-        restecg = int(request.form['restecg'])
-        thalach = int(request.form['thalach'])
-        exang = request.form.get('exang')
-        oldpeak = float(request.form['oldpeak'])
-        slope = request.form.get('slope')
-        ca = int(request.form['ca'])
-        thal = request.form.get('thal')
-        
-        data = np.array([[age,sex,cp,trestbps,chol,fbs,restecg,thalach,exang,oldpeak,slope,ca,thal]])
-        my_prediction = model.predict(data)
-        
-        return render_template('result.html', prediction=my_prediction)
-        
-        
+        def safe_float(value):
+            return float(value) if value not in [None, '', '----select option----'] else 0.0
+
+        # Collect form data
+        age = safe_int(request.form.get('age'))
+        sex = safe_int(request.form.get('sex'))
+        cp = safe_int(request.form.get('cp'))
+        trestbps = safe_int(request.form.get('trestbps'))
+        chol = safe_int(request.form.get('chol'))
+        fbs = safe_int(request.form.get('fbs'))
+        restecg = safe_int(request.form.get('restecg'))
+        thalach = safe_int(request.form.get('thalach'))
+        exang = safe_int(request.form.get('exang'))
+        oldpeak = safe_float(request.form.get('oldpeak'))
+        slope = safe_int(request.form.get('slope'))
+        ca = safe_int(request.form.get('ca'))
+        thal = safe_int(request.form.get('thal'))
+
+       
+        data = np.array([[age, sex, cp, trestbps, chol, fbs, restecg,
+                          thalach, exang, oldpeak, slope, ca, thal]])
+        my_prediction = model.predict(data)[0]
+        print(my_prediction)
+
+        my_prediction = model.predict(data)[0]
+        return render_template('result.html', prediction=int(my_prediction))
+
+
+    except Exception as e:
+        return render_template('result.html', prediction=f"Error: {str(e)}")
 
 if __name__ == '__main__':
-	app.run(debug=True)
-
+    app.run(debug=True)
